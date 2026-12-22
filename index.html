@@ -72,11 +72,16 @@
 
     const returnUrl = new URL(returnTo);
 
-    if (returnUrl.origin !== 'https://script.google.com') {
-      document.getElementById('result').textContent =
-        'Invalid Inventory URL';
-      return;
-    }
+  if (
+  returnUrl.protocol !== 'https:' ||
+  (
+    returnUrl.hostname !== 'script.google.com' &&
+    !returnUrl.hostname.endsWith('.googleusercontent.com')
+  )
+) {
+  document.getElementById('result').textContent = 'Invalid Inventory URL';
+  return;
+}
 
     returnUrl.searchParams.set('barcode', code);
     window.location.href = returnUrl.toString();
