@@ -79,7 +79,8 @@
     !returnUrl.hostname.endsWith('.googleusercontent.com')
   )
 ) {
-  document.getElementById('result').textContent = 'Invalid Inventory URL';
+  document.getElementById('result').textContent =
+  'Invalid Inventory URL. Host: ' + returnUrl.hostname;
   return;
 }
 
