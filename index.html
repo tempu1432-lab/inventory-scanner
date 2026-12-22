@@ -65,6 +65,28 @@
     const returnTo = params.get('returnTo');
 
     if (!returnTo) {
+  document.getElementById('result').textContent =
+    'Inventory return URL missing';
+  return;
+}
+
+const returnUrl = new URL(returnTo);
+
+if (
+  returnUrl.protocol !== 'https:' ||
+  returnUrl.hostname !== 'script.google.com' ||
+  !returnUrl.pathname.includes('/macros/s/')
+) {
+  document.getElementById('result').textContent =
+    'Invalid Inventory URL';
+  return;
+}
+
+returnUrl.searchParams.set('barcode', code);
+window.location.href = returnUrl.toString();
+return;
+
+    if (!returnTo) {
       document.getElementById('result').textContent =
         'Barcode: ' + code + ' | Inventory return URL missing';
       return;
