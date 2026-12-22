@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Barcode Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      text-align: center;
+      background: #f5f6fa;
+    }
+    h2 { color: #222; }
+    button {
+      padding: 14px 20px;
+      margin: 8px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+    }
+    #reader {
+      max-width: 450px;
+      margin: 20px auto;
+    }
+    #result {
+      font-size: 18px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Inventory Barcode Scanner</h2>
+  <p>Scan a product barcode using your camera.</p>
+
+  <button onclick="startScanner()">Start Camera</button>
+  <button onclick="stopScanner()">Stop Camera</button>
+
+  <div id="reader"></div>
+  <p id="result">Waiting for barcode...</p>
+
+  <script>
+    let scanner;
+
+    function startScanner() {
+      document.getElementById('result').textContent =
+        'Starting camera...';
+
+      scanner = new Html5Qrcode('reader');
+
+      scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 280, height: 120 } },
+        function(code) {
+          document.getElementById('result').textContent =
+            'Barcode: ' + code;
+
+          scanner.stop().then(function() {
+            if (window.opener && !window.opener.closed) {
+              window.opener.postMessage({
+                type: 'INVENTORY_BARCODE',
+                barcode: code
+              }, '*');
+            }
+          });
+        }
+      ).catch(function(error) {
+        document.getElementById('result').textContent =
+          'Camera Error: ' + error;
+      });
+    }
+
+    function stopScanner() {
+      if (scanner && scanner.isScanning) {
+        scanner.stop();
+      }
+    }
+  </script>
+
+</body>
+</html>
