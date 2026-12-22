@@ -57,18 +57,31 @@
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 280, height: 120 } },
         function(code) {
-          document.getElementById('result').textContent =
-            'Barcode: ' + code;
+  document.getElementById('result').textContent =
+    'Barcode: ' + code;
 
-          scanner.stop().then(function() {
-            if (window.opener && !window.opener.closed) {
-              window.opener.postMessage({
-                type: 'INVENTORY_BARCODE',
-                barcode: code
-              }, '*');
-            }
-          });
-        }
+  scanner.stop().then(function() {
+    const params = new URLSearchParams(window.location.search);
+    const returnTo = params.get('returnTo');
+
+    if (!returnTo) {
+      document.getElementById('result').textContent =
+        'Barcode: ' + code + ' | Inventory return URL missing';
+      return;
+    }
+
+    const returnUrl = new URL(returnTo);
+
+    if (returnUrl.origin !== 'https://script.google.com') {
+      document.getElementById('result').textContent =
+        'Invalid Inventory URL';
+      return;
+    }
+
+    returnUrl.searchParams.set('barcode', code);
+    window.location.href = returnUrl.toString();
+  });
+}
       ).catch(function(error) {
         document.getElementById('result').textContent =
           'Camera Error: ' + error;
