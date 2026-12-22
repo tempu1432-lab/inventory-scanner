@@ -60,56 +60,31 @@
   document.getElementById('result').textContent =
     'Barcode: ' + code;
 
-  scanner.stop().then(function() {
-    const params = new URLSearchParams(window.location.search);
-    const returnTo = params.get('returnTo');
+scanner.stop().then(function() {
+  const params = new URLSearchParams(window.location.search);
+  const returnTo = params.get('returnTo');
 
-    if (!returnTo) {
-  document.getElementById('result').textContent =
-    'Inventory return URL missing';
-  return;
-}
+  if (!returnTo) {
+    document.getElementById('result').textContent =
+      'Inventory return URL missing';
+    return;
+  }
 
-const returnUrl = new URL(returnTo);
-
-if (
-  returnUrl.protocol !== 'https:' ||
-  returnUrl.hostname !== 'script.google.com' ||
-  !returnUrl.pathname.includes('/macros/s/')
-) {
-  document.getElementById('result').textContent =
-    'Invalid Inventory URL';
-  return;
-}
-
-returnUrl.searchParams.set('barcode', code);
-window.location.href = returnUrl.toString();
-return;
-
-    if (!returnTo) {
-      document.getElementById('result').textContent =
-        'Barcode: ' + code + ' | Inventory return URL missing';
-      return;
-    }
-
-    const returnUrl = new URL(returnTo);
+  const returnUrl = new URL(returnTo);
 
   if (
-  returnUrl.protocol !== 'https:' ||
-  (
-    returnUrl.hostname !== 'script.google.com' &&
-    !returnUrl.hostname.endsWith('.googleusercontent.com')
-  )
-) {
-  document.getElementById('result').textContent =
-  'Invalid Inventory URL. Host: ' + returnUrl.hostname;
-  return;
-}
+    returnUrl.protocol !== 'https:' ||
+    returnUrl.hostname !== 'script.google.com' ||
+    !returnUrl.pathname.includes('/macros/s/')
+  ) {
+    document.getElementById('result').textContent =
+      'Invalid Inventory URL';
+    return;
+  }
 
-    returnUrl.searchParams.set('barcode', code);
-    window.location.href = returnUrl.toString();
-  });
-}
+  returnUrl.searchParams.set('barcode', code);
+  window.location.href = returnUrl.toString();
+});
       ).catch(function(error) {
         document.getElementById('result').textContent =
           'Camera Error: ' + error;
